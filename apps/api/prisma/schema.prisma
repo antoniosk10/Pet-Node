@@ -37,6 +37,7 @@ model User {
 
   workspaceMembers WorkspaceMember[]
   tasks            Task[]
+  refreshTokens    RefreshToken[]
 }
 
 model Workspace {
@@ -91,3 +92,18 @@ model Task {
 
   @@index([projectId])
 }
+
+model RefreshToken {
+  id        String    @id @default(uuid(7))
+  tokenHash String
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
