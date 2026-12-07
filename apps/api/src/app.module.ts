@@ -4,6 +4,7 @@ import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { findEnv } from '../findEnv.js';
 import { TasksModule } from './tasks/tasks.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 const envPath = findEnv();
 
@@ -16,6 +17,7 @@ const envPath = findEnv();
     HealthModule,
     PrismaModule,
     TasksModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
