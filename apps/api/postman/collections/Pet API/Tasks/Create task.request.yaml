@@ -1,0 +1,16 @@
+$kind: http-request
+name: Create task
+order: 1000
+method: POST
+url: '{{baseUrl}}/tasks'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "New task",
+      "projectId": "{{projectId}}",
+      "description": "Task description",
+      "status": "TODO"
+    }

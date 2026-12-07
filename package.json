@@ -19,7 +19,9 @@
     "add:web": "npm install -w pulsedesk-web",
     "remove:api": "npm uninstall -w pulsedesk-api",
     "remove:web": "npm uninstall -w pulsedesk-web",
-    "postinstall": "npx -w pulsedesk-api prisma generate"
+    "postinstall": "npx -w pulsedesk-api prisma generate",
+    "prisma:migrate": "npm exec -w pulsedesk-api -- prisma migrate dev",
+    "prisma:seed": "npm exec -w pulsedesk-api -- prisma db seed"
   },
   "devDependencies": {
     "concurrently": "^10.0.4"

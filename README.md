@@ -51,16 +51,18 @@ pulsedesk/
 
 ## Root scripts
 
-| Script | Description |
-|--------|-------------|
+| Script | Description                          |
+|--------|--------------------------------------|
 | `npm run compose:up` | Start Postgres + Redis in background |
-| `npm run compose:down` | Stop containers |
-| `npm run compose:ps` | Show container status |
-| `npm run api:dev` | NestJS watch mode |
-| `npm run web:dev` | Vite dev server |
-| `npm run dev` | API + web together (`concurrently`) |
-| `npm run lint` | Lint api + web |
-| `npm run typecheck` | Typecheck api + web |
+| `npm run compose:down` | Stop containers                      |
+| `npm run compose:ps` | Show container status                |
+| `npm run api:dev` | NestJS watch mode                    |
+| `npm run web:dev` | Vite dev server                      |
+| `npm run dev` | API + web together (`concurrently`)  |
+| `npm run lint` | Lint api + web                       |
+| `npm run typecheck` | Typecheck api + web                  |
+| `npm run prisma:migrate` | Run prisma migrate                   |
+| `npm run prisma:seed` | Run prisma seed                      |
 
 ## Architecture notes
 

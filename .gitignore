@@ -43,3 +43,5 @@ generated
 # Uploads / local storage (later)
 uploads
 .local
+
+.postman/

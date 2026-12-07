@@ -1,0 +1,14 @@
+$kind: http-request
+name: Update task
+order: 4000
+method: PATCH
+url: '{{baseUrl}}/tasks/{{taskId}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Updated title",
+      "status": "IN_PROGRESS"
+    }
