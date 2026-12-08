@@ -5,14 +5,22 @@ import { PrismaClient } from '../../prisma/generated/client.js';
 
 @Injectable()
 export class PrismaService
-  extends PrismaClient
+  extends PrismaClient<{
+    adapter: PrismaPg;
+    omit: { user: { passwordHash: true } };
+  }>
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(configService: ConfigService) {
     const adapter = new PrismaPg({
       connectionString: configService.getOrThrow<string>('DATABASE_URL'),
     });
-    super({ adapter });
+    super({
+      adapter,
+      omit: {
+        user: { passwordHash: true },
+      },
+    });
   }
 
   async onModuleInit() {
