@@ -29,6 +29,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
           ? body.message
           : 'Internal server error';
 
+    if (!(exception instanceof HttpException)) {
+      console.error(exception);
+    }
+
     response.status(status).json({
       statusCode: status,
       message,

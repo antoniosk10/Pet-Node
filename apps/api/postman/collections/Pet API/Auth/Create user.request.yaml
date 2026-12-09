@@ -13,3 +13,12 @@ body:
       "email": "john.doe@example.com",
       "password": "password123"
     }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+        const body = pm.response.json();
+        pm.environment.set('accessToken', body.accessToken);
+        pm.environment.set('refreshToken', body.refreshToken);
+      }

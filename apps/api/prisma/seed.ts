@@ -1,3 +1,4 @@
+import { hash } from 'argon2';
 import { PrismaClient } from './generated/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 
@@ -10,11 +11,13 @@ async function main() {
   await prisma.workspace.deleteMany();
   await prisma.user.deleteMany();
 
+  const passwordHash = await hash('password');
+
   const user1 = await prisma.user.create({
-    data: { email: 'user1@gmail.com', passwordHash: 'password', name: 'User1' },
+    data: { email: 'user1@gmail.com', passwordHash, name: 'User1' },
   });
   const user2 = await prisma.user.create({
-    data: { email: 'user2@gmail.com', passwordHash: 'password', name: 'User2' },
+    data: { email: 'user2@gmail.com', passwordHash, name: 'User2' },
   });
 
   const ws1 = await prisma.workspace.create({

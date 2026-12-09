@@ -1,0 +1,21 @@
+$kind: http-request
+name: Logout
+order: 4000
+method: POST
+url: '{{baseUrl}}/auth/logout'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+        pm.environment.set('refreshToken', '');
+        pm.environment.set('accessToken', '');
+      }

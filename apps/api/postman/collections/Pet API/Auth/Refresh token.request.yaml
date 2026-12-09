@@ -1,0 +1,22 @@
+$kind: http-request
+name: Refresh token
+order: 3000
+method: POST
+url: '{{baseUrl}}/auth/refresh'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+        const body = pm.response.json();
+        pm.environment.set('accessToken', body.accessToken);
+        pm.environment.set('refreshToken', body.refreshToken);
+      }
