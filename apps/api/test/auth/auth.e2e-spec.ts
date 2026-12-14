@@ -1,9 +1,33 @@
 import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Server } from 'node:http';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { AllExceptionsFilter } from '../../src/common/all-exceptions.filter.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+
+type AuthBody = {
+  user?: {
+    email: string;
+    passwordHash?: string;
+  };
+  accessToken: string;
+  refreshToken: string;
+};
+
+function authBody(body: unknown): AuthBody {
+  return body as AuthBody;
+}
+
+function httpServer(app: INestApplication): Server {
+  const server: unknown = app.getHttpServer() as unknown;
+
+  if (!(server instanceof Server)) {
+    throw new Error('HTTP server is not available');
+  }
+
+  return server as Server;
+}
 
 const email = `e2e-${Date.now()}@example.com`;
 const password = 'password';
@@ -42,26 +66,28 @@ describe('auth', () => {
   });
 
   it('POST /auth/register', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(httpServer(app))
       .post('/auth/register')
       .send({ email, password, name: 'E2E' })
       .expect(HttpStatus.CREATED);
 
-    expect(response.body.user.email).toBe(email);
-    expect(response.body.user.passwordHash).toBeUndefined();
-    expect(response.body.accessToken).toBeDefined();
-    expect(response.body.refreshToken).toBeDefined();
+    const body = authBody(response.body as unknown);
+
+    expect(body.user?.email).toBe(email);
+    expect(body.user?.passwordHash).toBeUndefined();
+    expect(body.accessToken).toBeDefined();
+    expect(body.refreshToken).toBeDefined();
   });
 
   it('repeat POST /auth/register', () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .post('/auth/register')
       .send({ email, password, name: 'E2E' })
       .expect(HttpStatus.CONFLICT);
   });
 
   it('register with extra field', () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .post('/auth/register')
       .send({
         email: 'test@gmail.com',
@@ -73,14 +99,14 @@ describe('auth', () => {
   });
 
   it('login with wrong password or email', async () => {
-    await request(app.getHttpServer())
+    await request(httpServer(app))
       .post('/auth/login')
       .send({
         email: 'wrong@gmail.com',
         password,
       })
       .expect(HttpStatus.UNAUTHORIZED);
-    await request(app.getHttpServer())
+    await request(httpServer(app))
       .post('/auth/login')
       .send({
         email,
@@ -90,7 +116,7 @@ describe('auth', () => {
   });
 
   it('successful login', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(httpServer(app))
       .post('/auth/login')
       .send({
         email,
@@ -98,67 +124,71 @@ describe('auth', () => {
       })
       .expect(HttpStatus.CREATED);
 
-    accessToken = response.body.accessToken;
-    refreshToken = response.body.refreshToken;
+    const body = authBody(response.body as unknown);
+
+    accessToken = body.accessToken;
+    refreshToken = body.refreshToken;
   });
 
   it('GET /tasks without token', async () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .get('/tasks')
       .expect(HttpStatus.UNAUTHORIZED);
   });
 
   it('GET /tasks with token', async () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .get('/tasks')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(HttpStatus.OK);
   });
 
   it('GET /tasks with refresh token', async () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .get('/tasks')
       .set('Authorization', `Bearer ${refreshToken}`)
       .expect(HttpStatus.UNAUTHORIZED);
   });
 
   it('GET /tasks with token (Token schema)', async () => {
-    return request(app.getHttpServer())
+    return request(httpServer(app))
       .get('/tasks')
       .set('Authorization', `Token ${accessToken}`)
       .expect(HttpStatus.UNAUTHORIZED);
   });
 
   it('POST /auth/refresh', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await request(httpServer(app))
       .post('/auth/refresh')
       .send({ refreshToken })
       .expect(HttpStatus.CREATED);
 
-    expect(response.body.accessToken).toBeDefined();
-    expect(response.body.refreshToken).toBeDefined();
+    const body = authBody(response.body as unknown);
 
-    await request(app.getHttpServer())
+    expect(body.accessToken).toBeDefined();
+    expect(body.refreshToken).toBeDefined();
+
+    await request(httpServer(app))
       .post('/auth/refresh')
       .send({ refreshToken })
       .expect(HttpStatus.UNAUTHORIZED);
 
-    accessToken = response.body.accessToken;
-    refreshToken = response.body.refreshToken;
+    accessToken = body.accessToken;
+    refreshToken = body.refreshToken;
   });
 
   it('POST /auth/logout', async () => {
-    await request(app.getHttpServer())
+    await request(httpServer(app))
       .post('/auth/logout')
       .send({ refreshToken })
       .expect(HttpStatus.CREATED);
 
-    await request(app.getHttpServer())
+    await request(httpServer(app))
       .post('/auth/refresh')
       .send({ refreshToken })
       .expect(HttpStatus.UNAUTHORIZED);
 
-    await request(app.getHttpServer())
+    await request(httpServer(app))
       .get('/tasks')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(HttpStatus.OK);

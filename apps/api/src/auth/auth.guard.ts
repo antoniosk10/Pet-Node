@@ -31,7 +31,7 @@ export class AuthGuard implements CanActivate {
 
       request.user = { id: payload.sub };
       return true;
-    } catch (error) {
+    } catch {
       throw new UnauthorizedException();
     }
   }
