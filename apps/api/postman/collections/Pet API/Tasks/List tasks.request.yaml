@@ -3,3 +3,5 @@ name: List tasks
 order: 2000
 method: GET
 url: '{{baseUrl}}/tasks'
+headers:
+  Authorization: 'Bearer {{accessToken}}'

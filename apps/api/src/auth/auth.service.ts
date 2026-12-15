@@ -23,6 +23,30 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
+  private createAccessToken(userId: string) {
+    return this.jwtService.sign({ sub: userId });
+  }
+
+  private async createRefreshToken(userId: string) {
+    const refreshToken = generateRefreshToken();
+    const tokenHash = hashToken(refreshToken);
+
+    await this.prisma.refreshToken.create({
+      data: {
+        tokenHash,
+        userId,
+        expiresAt: new Date(
+          Date.now() +
+            ms(
+              this.config.getOrThrow<string>('JWT_REFRESH_TTL') as StringValue,
+            ),
+        ),
+      },
+    });
+
+    return refreshToken;
+  }
+
   async register(createUserDto: CreateUserDto) {
     const passwordHash = await hash(createUserDto.password);
     let user;
@@ -112,27 +136,10 @@ export class AuthService {
     }
   }
 
-  private createAccessToken(userId: string) {
-    return this.jwtService.sign({ sub: userId });
-  }
-
-  private async createRefreshToken(userId: string) {
-    const refreshToken = generateRefreshToken();
-    const tokenHash = hashToken(refreshToken);
-
-    await this.prisma.refreshToken.create({
-      data: {
-        tokenHash,
-        userId,
-        expiresAt: new Date(
-          Date.now() +
-            ms(
-              this.config.getOrThrow<string>('JWT_REFRESH_TTL') as StringValue,
-            ),
-        ),
-      },
+  async me(userId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true },
     });
-
-    return refreshToken;
   }
 }

@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { findEnv } from '../findEnv.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { WorkspacesModule } from './workspaces/workspaces.module.js';
 
 const envPath = findEnv();
 
@@ -18,6 +19,7 @@ const envPath = findEnv();
     PrismaModule,
     TasksModule,
     AuthModule,
+    WorkspacesModule,
   ],
   controllers: [],
   providers: [],

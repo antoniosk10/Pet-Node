@@ -3,3 +3,5 @@ name: Get task
 order: 3000
 method: GET
 url: '{{baseUrl}}/tasks/{{taskId}}'
+headers:
+  Authorization: 'Bearer {{accessToken}}'

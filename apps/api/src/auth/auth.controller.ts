@@ -1,8 +1,10 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { AuthGuard } from './auth.guard.js';
+import type { RequestWithUser } from './auth.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -26,5 +28,11 @@ export class AuthController {
   @Post('/logout')
   logout(@Body() refreshToken: RefreshTokenDto) {
     return this.authService.logout(refreshToken);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/me')
+  me(@Req() request: RequestWithUser) {
+    return this.authService.me(request.user.id);
   }
 }

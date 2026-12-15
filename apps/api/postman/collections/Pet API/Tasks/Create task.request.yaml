@@ -5,6 +5,7 @@ method: POST
 url: '{{baseUrl}}/tasks'
 headers:
   Content-Type: application/json
+  Authorization: 'Bearer {{accessToken}}'
 body:
   type: json
   content: |-
@@ -14,3 +15,11 @@ body:
       "description": "Task description",
       "status": "TODO"
     }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+        const body = pm.response.json();
+        pm.environment.set('taskId', body.id);
+      }

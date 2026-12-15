@@ -5,6 +5,7 @@ method: PATCH
 url: '{{baseUrl}}/tasks/{{taskId}}'
 headers:
   Content-Type: application/json
+  Authorization: 'Bearer {{accessToken}}'
 body:
   type: json
   content: |-

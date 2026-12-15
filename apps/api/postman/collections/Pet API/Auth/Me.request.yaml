@@ -1,0 +1,7 @@
+$kind: http-request
+name: Me
+order: 2500
+method: GET
+url: '{{baseUrl}}/auth/me'
+headers:
+  Authorization: 'Bearer {{accessToken}}'

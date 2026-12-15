@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 
-type RequestWithUser = Request & {
+export type RequestWithUser = Request & {
   user: { id: string };
 };
 

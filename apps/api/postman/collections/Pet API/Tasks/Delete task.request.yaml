@@ -3,3 +3,5 @@ name: Delete task
 order: 5000
 method: DELETE
 url: '{{baseUrl}}/tasks/{{taskId}}'
+headers:
+  Authorization: 'Bearer {{accessToken}}'

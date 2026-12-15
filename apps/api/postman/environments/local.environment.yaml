@@ -2,6 +2,8 @@ name: Local
 values:
   - key: baseUrl
     value: 'http://localhost:3003'
+  - key: workspaceId
+    value: ''
   - key: projectId
     value: ''
   - key: taskId
