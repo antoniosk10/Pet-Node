@@ -1,0 +1,7 @@
+$kind: http-request
+name: Get my workspace
+order: 3000
+method: GET
+url: '{{baseUrl}}/workspaces/{{workspaceId}}'
+headers:
+  Authorization: 'Bearer {{accessToken}}'

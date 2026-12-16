@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { WorkspacesService } from './workspaces.service.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { AuthGuard } from '../auth/auth.guard.js';
@@ -20,5 +28,21 @@ export class WorkspacesController {
   @Get()
   findUserWorkspaces(@Req() request: RequestWithUser) {
     return this.workspacesService.findUserWorkspaces(request.user.id);
+  }
+
+  @Get(':id')
+  findUserWorkspaceById(
+    @Param('id') id: string,
+    @Req() request: RequestWithUser,
+  ) {
+    return this.workspacesService.findUserWorkspaceById(request.user.id, id);
+  }
+
+  @Get(':id/members')
+  findWorkspaceMembers(
+    @Param('id') id: string,
+    @Req() request: RequestWithUser,
+  ) {
+    return this.workspacesService.findWorkspaceMembers(request.user.id, id);
   }
 }
