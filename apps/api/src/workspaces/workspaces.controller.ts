@@ -9,8 +9,9 @@ import {
 } from '@nestjs/common';
 import { WorkspacesService } from './workspaces.service.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
-import { AuthGuard } from '../auth/auth.guard.js';
 import type { RequestWithUser } from '../auth/auth.guard.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { CreateInviteDto } from './dto/create-invite.dto.js';
 
 @UseGuards(AuthGuard)
 @Controller('workspaces')
@@ -44,5 +45,18 @@ export class WorkspacesController {
     @Req() request: RequestWithUser,
   ) {
     return this.workspacesService.findWorkspaceMembers(request.user.id, id);
+  }
+
+  @Post(':id/invites')
+  invite(
+    @Body() createInviteDto: CreateInviteDto,
+    @Req() request: RequestWithUser,
+    @Param('id') workspaceId: string,
+  ) {
+    return this.workspacesService.invite(
+      workspaceId,
+      request.user.id,
+      createInviteDto.role,
+    );
   }
 }

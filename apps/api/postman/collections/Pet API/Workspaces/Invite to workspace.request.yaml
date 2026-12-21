@@ -1,0 +1,22 @@
+$kind: http-request
+name: Invite to workspace
+order: 5000
+method: POST
+url: '{{baseUrl}}/workspaces/{{workspaceId}}/invites'
+headers:
+  Content-Type: application/json
+  Authorization: 'Bearer {{accessToken}}'
+body:
+  type: json
+  content: |-
+    {
+      "role": "MEMBER"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+        const body = pm.response.json();
+        pm.environment.set('inviteToken', body.token);
+      }

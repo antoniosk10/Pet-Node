@@ -10,10 +10,10 @@ import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '../../prisma/generated/client.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
 import { ConfigService } from '@nestjs/config';
-import { generateRefreshToken } from './utils/generateRefreshToken.js';
 import { hashToken } from './utils/hashToken.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import ms, { StringValue } from 'ms';
+import { generateSHA256Token } from '../../utils/generateSHA256Token.js';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +28,7 @@ export class AuthService {
   }
 
   private async createRefreshToken(userId: string) {
-    const refreshToken = generateRefreshToken();
+    const refreshToken = generateSHA256Token();
     const tokenHash = hashToken(refreshToken);
 
     await this.prisma.refreshToken.create({

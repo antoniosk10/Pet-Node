@@ -1,0 +1,14 @@
+$kind: http-request
+name: Accept invite
+order: 1000
+method: POST
+url: '{{baseUrl}}/invites/accept'
+headers:
+  Content-Type: application/json
+  Authorization: 'Bearer {{accessToken}}'
+body:
+  type: json
+  content: |-
+    {
+      "token": "{{inviteToken}}"
+    }

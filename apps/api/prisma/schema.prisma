@@ -38,6 +38,7 @@ model User {
   workspaceMembers WorkspaceMember[]
   tasks            Task[]
   refreshTokens    RefreshToken[]
+  createdInvites   WorkspaceInvite[]
 }
 
 model Workspace {
@@ -48,6 +49,7 @@ model Workspace {
 
   workspaceMembers WorkspaceMember[]
   projects         Project[]
+  workspaceInvites WorkspaceInvite[]
 }
 
 model WorkspaceMember {
@@ -103,7 +105,22 @@ model RefreshToken {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@unique([tokenHash])
+  @@index([userId])
 }
 
+model WorkspaceInvite {
+  id          String        @id @default(uuid(7))
+  tokenHash   String
+  workspaceId String
+  role        WorkspaceRole
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdById String
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([tokenHash])
+}
