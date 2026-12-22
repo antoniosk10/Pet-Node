@@ -3,8 +3,8 @@ import { AuthService } from './auth.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
-import { AuthGuard } from './auth.guard.js';
-import type { RequestWithUser } from './auth.guard.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import type { RequestWithUser } from './guards/auth.guard.js';
 
 @Controller('auth')
 export class AuthController {

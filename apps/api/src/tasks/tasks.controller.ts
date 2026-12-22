@@ -11,7 +11,7 @@ import {
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
-import { AuthGuard } from '../auth/auth.guard.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 
 @UseGuards(AuthGuard)
 @Controller('tasks')

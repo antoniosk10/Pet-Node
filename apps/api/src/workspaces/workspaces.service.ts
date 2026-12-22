@@ -8,9 +8,9 @@ import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WorkspaceRole } from '../../prisma/generated/enums.js';
 import { generateSHA256Token } from '../../utils/generateSHA256Token.js';
-import { ForbiddenException } from '@nestjs/common/exceptions/forbidden.exception.js';
-import { addDays } from '../utils/addDays.js';
+
 import { hashToken } from '../auth/utils/hashToken.js';
+import { addDays } from '../../utils/addDays.js';
 
 @Injectable()
 export class WorkspacesService {
@@ -47,44 +47,30 @@ export class WorkspacesService {
   }
 
   async findUserWorkspaceById(userId: string, workspaceId: string) {
-    try {
-      const userWorkspace = await this.prisma.workspaceMember.findUniqueOrThrow(
-        {
-          where: { userId_workspaceId: { workspaceId, userId } },
-          include: { workspace: true },
-        },
-      );
+    const userWorkspace = await this.prisma.workspaceMember.findUniqueOrThrow({
+      where: { userId_workspaceId: { workspaceId, userId } },
+      include: { workspace: true },
+    });
 
-      return {
-        id: workspaceId,
-        name: userWorkspace.workspace.name,
-        role: userWorkspace.role,
-      };
-    } catch {
-      throw new NotFoundException();
-    }
+    return {
+      id: workspaceId,
+      name: userWorkspace.workspace.name,
+      role: userWorkspace.role,
+    };
   }
 
-  async findWorkspaceMembers(userId: string, workspaceId: string) {
+  async findWorkspaceMembers(workspaceId: string) {
     const workspaceMembers = await this.prisma.workspaceMember.findMany({
       where: { workspaceId },
       include: { user: true },
     });
 
-    const isUserMemberOfWorkspace = workspaceMembers.find(
-      (workspaceMember) => workspaceMember.userId === userId,
-    );
-
-    if (isUserMemberOfWorkspace) {
-      return workspaceMembers.map((workspaceMember) => ({
-        id: workspaceMember.userId,
-        name: workspaceMember.user.name,
-        email: workspaceMember.user.email,
-        role: workspaceMember.role,
-      }));
-    } else {
-      throw new NotFoundException();
-    }
+    return workspaceMembers.map((workspaceMember) => ({
+      id: workspaceMember.userId,
+      name: workspaceMember.user.name,
+      email: workspaceMember.user.email,
+      role: workspaceMember.role,
+    }));
   }
 
   async invite(workspaceId: string, userId: string, role: WorkspaceRole) {
@@ -92,38 +78,18 @@ export class WorkspacesService {
       throw new BadRequestException();
     }
 
-    const workspaceMembers = await this.prisma.workspaceMember.findMany({
-      where: { workspaceId },
-      include: { user: true },
+    const token = generateSHA256Token();
+
+    const newInvite = await this.prisma.workspaceInvite.create({
+      data: {
+        tokenHash: hashToken(token),
+        role,
+        expiresAt: addDays(7),
+        workspaceId,
+        createdById: userId,
+      },
     });
-
-    const userMember = workspaceMembers.find(
-      (workspaceMember) => workspaceMember.userId === userId,
-    );
-
-    if (userMember) {
-      if (
-        userMember.role === WorkspaceRole.OWNER ||
-        userMember.role === WorkspaceRole.ADMIN
-      ) {
-        const token = generateSHA256Token();
-
-        const newInvite = await this.prisma.workspaceInvite.create({
-          data: {
-            tokenHash: hashToken(token),
-            role,
-            expiresAt: addDays(7),
-            workspaceId,
-            createdById: userId,
-          },
-        });
-        return { token, role, expiresAt: newInvite.expiresAt };
-      } else {
-        throw new ForbiddenException();
-      }
-    } else {
-      throw new NotFoundException();
-    }
+    return { token, role, expiresAt: newInvite.expiresAt };
   }
 
   async acceptInvite(token: string, userId: string) {

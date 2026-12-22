@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { WorkspacesService } from './workspaces.service.js';
-import type { RequestWithUser } from '../auth/auth.guard.js';
-import { AuthGuard } from '../auth/auth.guard.js';
+import type { RequestWithUser } from '../auth/guards/auth.guard.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { AcceptInviteDto } from './dto/accept-invite.dto.js';
 
 @UseGuards(AuthGuard)
