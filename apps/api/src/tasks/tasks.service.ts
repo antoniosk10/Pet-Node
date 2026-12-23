@@ -69,21 +69,19 @@ export class TasksService {
     });
   }
 
-  async findAll(userId: string) {
-    const tasks = await this.prisma.task.findMany({
+  findAll(userId: string) {
+    return this.prisma.task.findMany({
+      where: {
+        project: {
+          workspace: {
+            workspaceMembers: {
+              some: { userId },
+            },
+          },
+        },
+      },
       include: { project: true },
     });
-
-    const userWorkspaces = await this.prisma.workspaceMember.findMany({
-      where: { userId },
-    });
-
-    const userWorkspaceIds = userWorkspaces.map(
-      (userWorkspace) => userWorkspace.workspaceId,
-    );
-    return tasks.filter((task) =>
-      userWorkspaceIds.includes(task.project.workspaceId),
-    );
   }
 
   async findOne(id: string) {
