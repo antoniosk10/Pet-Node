@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -63,6 +64,21 @@ export class WorkspacesController {
       workspaceId,
       request.user.id,
       createInviteDto.role,
+    );
+  }
+
+  @Delete(':id/members/:userId')
+  @RequireWorkspaceRole()
+  @UseGuards(WorkspaceRoleGuard)
+  removeUserFromWorkspace(
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+    @Req() request: RequestWithUser,
+  ) {
+    return this.workspacesService.removeUserFromWorkspace(
+      id,
+      userId,
+      request.user.id,
     );
   }
 }

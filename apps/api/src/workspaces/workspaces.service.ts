@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -15,6 +16,79 @@ import { addDays } from '../../utils/addDays.js';
 @Injectable()
 export class WorkspacesService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private async getMemberOrThrow(userId: string, workspaceId: string) {
+    const member = await this.prisma.workspaceMember.findUnique({
+      where: { userId_workspaceId: { userId, workspaceId } },
+    });
+
+    if (!member) {
+      throw new NotFoundException();
+    }
+
+    return member;
+  }
+
+  private hasRightToRemove(
+    userMember: { id: string; role: WorkspaceRole },
+    userToRemoveMember: { id: string; role: WorkspaceRole },
+  ) {
+    if (userMember.id === userToRemoveMember.id) {
+      return true;
+    }
+    const userToRemoveRole = userToRemoveMember.role;
+
+    switch (userMember.role) {
+      case WorkspaceRole.VIEWER: {
+        switch (userToRemoveRole) {
+          case WorkspaceRole.ADMIN:
+          case WorkspaceRole.OWNER:
+          case WorkspaceRole.VIEWER:
+          case WorkspaceRole.MEMBER: {
+            throw new ForbiddenException();
+          }
+        }
+        break;
+      }
+      case WorkspaceRole.MEMBER: {
+        switch (userToRemoveRole) {
+          case WorkspaceRole.ADMIN:
+          case WorkspaceRole.OWNER:
+          case WorkspaceRole.MEMBER:
+          case WorkspaceRole.VIEWER: {
+            throw new ForbiddenException();
+          }
+        }
+        break;
+      }
+      case WorkspaceRole.ADMIN: {
+        switch (userToRemoveRole) {
+          case WorkspaceRole.ADMIN:
+          case WorkspaceRole.OWNER: {
+            throw new ForbiddenException();
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  private async checkRemovingLastOwner(
+    workspaceId: string,
+    userToRemoveId: string,
+  ) {
+    const workspaceOwners = await this.prisma.workspaceMember.findMany({
+      where: {
+        workspaceId,
+        role: WorkspaceRole.OWNER,
+        userId: { not: userToRemoveId },
+      },
+    });
+
+    if (workspaceOwners.length === 0) {
+      throw new ConflictException();
+    }
+  }
 
   async create(createWorkspaceDto: CreateWorkspaceDto, userId: string) {
     const workspace = await this.prisma.workspace.create({
@@ -140,5 +214,30 @@ export class WorkspacesService {
     } else {
       throw new ConflictException();
     }
+  }
+
+  async removeUserFromWorkspace(
+    workspaceId: string,
+    userToRemoveId: string,
+    userId: string,
+  ) {
+    const userMember = await this.getMemberOrThrow(userId, workspaceId);
+    const userToRemoveMember = await this.getMemberOrThrow(
+      userToRemoveId,
+      workspaceId,
+    );
+
+    this.hasRightToRemove(
+      { id: userMember.userId, role: userMember.role },
+      { id: userToRemoveMember.userId, role: userToRemoveMember.role },
+    );
+
+    if (userToRemoveMember.role === WorkspaceRole.OWNER) {
+      await this.checkRemovingLastOwner(workspaceId, userToRemoveId);
+    }
+
+    return this.prisma.workspaceMember.delete({
+      where: { userId_workspaceId: { userId: userToRemoveId, workspaceId } },
+    });
   }
 }

@@ -1,10 +1,8 @@
-import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { Server } from 'node:http';
+import { HttpStatus, INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from '../../src/app.module.js';
-import { AllExceptionsFilter } from '../../src/common/all-exceptions.filter.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+import { httpServer } from '../utils/httpServer.js';
+import { initiApp } from '../utils/initiApp.js';
 
 type AuthBody = {
   user?: {
@@ -19,16 +17,6 @@ function authBody(body: unknown): AuthBody {
   return body as AuthBody;
 }
 
-function httpServer(app: INestApplication): Server {
-  const server: unknown = app.getHttpServer() as unknown;
-
-  if (!(server instanceof Server)) {
-    throw new Error('HTTP server is not available');
-  }
-
-  return server as Server;
-}
-
 const email = `e2e-${Date.now()}@example.com`;
 const password = 'password';
 
@@ -40,24 +28,8 @@ describe('auth', () => {
   let prisma: PrismaService;
 
   beforeAll(async () => {
-    const moduleFixture = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-    app.useGlobalFilters(new AllExceptionsFilter());
-
+    app = await initiApp();
     prisma = app.get(PrismaService);
-
-    await app.init();
   });
 
   afterAll(async () => {
