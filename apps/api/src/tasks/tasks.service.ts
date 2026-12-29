@@ -6,7 +6,11 @@ import {
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { TaskStatus, WorkspaceRole } from '../../prisma/generated/enums.js';
+import {
+  TaskPriority,
+  TaskStatus,
+  WorkspaceRole,
+} from '../../prisma/generated/enums.js';
 import { ProjectWithWorkspace } from '../../types/types.js';
 
 @Injectable()
@@ -60,11 +64,9 @@ export class TasksService {
 
     return this.prisma.task.create({
       data: {
-        title: createTaskDto.title,
-        projectId: createTaskDto.projectId,
-        description: createTaskDto.description,
+        ...createTaskDto,
         status: createTaskDto.status ?? TaskStatus.TODO,
-        assigneeId: createTaskDto.assigneeId,
+        priority: createTaskDto.priority ?? TaskPriority.MEDIUM,
       },
     });
   }

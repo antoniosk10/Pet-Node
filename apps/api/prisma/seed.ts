@@ -1,5 +1,10 @@
 import { hash } from 'argon2';
-import { PrismaClient } from './generated/client.js';
+import {
+  PrismaClient,
+  TaskPriority,
+  TaskStatus,
+  WorkspaceRole,
+} from './generated/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const adapter = new PrismaPg({
@@ -25,7 +30,7 @@ async function main() {
   });
 
   await prisma.workspaceMember.create({
-    data: { userId: user1.id, workspaceId: ws1.id, role: 'OWNER' },
+    data: { userId: user1.id, workspaceId: ws1.id, role: WorkspaceRole.OWNER },
   });
   await prisma.workspaceMember.create({
     data: { userId: user2.id, workspaceId: ws1.id },
@@ -36,15 +41,26 @@ async function main() {
   });
 
   await prisma.task.create({
-    data: { title: 'task1', status: 'DONE', projectId: project1.id },
-  });
-  await prisma.task.create({
-    data: { title: 'task1', status: 'TODO', projectId: project1.id },
+    data: {
+      title: 'task1',
+      status: TaskStatus.DONE,
+      projectId: project1.id,
+      priority: TaskPriority.LOW,
+      dueDate: new Date(),
+    },
   });
   await prisma.task.create({
     data: {
       title: 'task1',
-      status: 'IN_PROGRESS',
+      status: TaskStatus.TODO,
+      projectId: project1.id,
+      priority: TaskPriority.MEDIUM,
+    },
+  });
+  await prisma.task.create({
+    data: {
+      title: 'task1',
+      status: TaskStatus.IN_PROGRESS,
       projectId: project1.id,
       assigneeId: user2.id,
     },

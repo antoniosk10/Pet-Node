@@ -1,5 +1,11 @@
-import { TaskStatus } from '../../../prisma/generated/enums.js';
-import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { TaskPriority, TaskStatus } from '../../../prisma/generated/enums.js';
+import {
+  IsEnum,
+  IsISO8601,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateTaskDto {
   @IsString()
@@ -19,4 +25,12 @@ export class CreateTaskDto {
   @IsOptional()
   @IsUUID()
   assigneeId?: string;
+
+  @IsOptional()
+  @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+
+  @IsOptional()
+  @IsISO8601()
+  dueDate?: string;
 }
