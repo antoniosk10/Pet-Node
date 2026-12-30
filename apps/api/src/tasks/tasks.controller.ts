@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +15,8 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { AuthGuard, type RequestWithUser } from '../auth/guards/auth.guard.js';
 import { TaskRelationToUserGuard } from './guards/task-relation-to-user.guard.js';
+
+import { FilterTaskDto } from './dto/filter-task.dto.js';
 
 @UseGuards(AuthGuard)
 @Controller('tasks')
@@ -29,8 +32,11 @@ export class TasksController {
   }
 
   @Get()
-  findAll(@Req() request: RequestWithUser) {
-    return this.tasksService.findAll(request.user.id);
+  findAll(
+    @Req() request: RequestWithUser,
+    @Query() filterParams: FilterTaskDto,
+  ) {
+    return this.tasksService.findAll(request.user.id, filterParams);
   }
 
   @Get(':id')

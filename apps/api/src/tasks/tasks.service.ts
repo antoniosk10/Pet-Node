@@ -12,6 +12,7 @@ import {
   WorkspaceRole,
 } from '../../prisma/generated/enums.js';
 import { ProjectWithWorkspace } from '../../types/types.js';
+import { FilterTaskDto } from './dto/filter-task.dto.js';
 
 @Injectable()
 export class TasksService {
@@ -71,7 +72,7 @@ export class TasksService {
     });
   }
 
-  findAll(userId: string) {
+  findAll(userId: string, filterParams: FilterTaskDto) {
     return this.prisma.task.findMany({
       where: {
         project: {
@@ -81,6 +82,9 @@ export class TasksService {
             },
           },
         },
+        status: filterParams.status,
+        title: { contains: filterParams.search, mode: 'insensitive' },
+        assigneeId: filterParams.assigneeId,
       },
       include: { project: true },
     });
